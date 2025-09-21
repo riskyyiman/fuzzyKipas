@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pengendali Kipas Otomatis Berbasis Fuzzy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      /* Reset default */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Animasi latar belakang */
+      .bg-bubbles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+      }
+
+      .bg-bubbles li {
+        position: absolute;
+        list-style: none;
+        display: block;
+        width: 40px;
+        height: 40px;
+        background-color: rgba(255, 255, 255, 0.15);
+        bottom: -160px;
+        border-radius: 50%;
+        animation: square 25s infinite;
+        transition-timing-function: linear;
+      }
+
+      .bg-bubbles li:nth-child(1) {
+        left: 10%;
+        animation-delay: 0s;
+      }
+
+      .bg-bubbles li:nth-child(2) {
+        left: 20%;
+        width: 80px;
+        height: 80px;
+        animation-delay: 2s;
+        animation-duration: 17s;
+      }
+
+      .bg-bubbles li:nth-child(3) {
+        left: 25%;
+        animation-delay: 4s;
+      }
+
+      .bg-bubbles li:nth-child(4) {
+        left: 40%;
+        width: 60px;
+        height: 60px;
+        animation-duration: 22s;
+      }
+
+      .bg-bubbles li:nth-child(5) {
+        left: 70%;
+      }
+
+      .bg-bubbles li:nth-child(6) {
+        left: 80%;
+        width: 120px;
+        height: 120px;
+        animation-delay: 3s;
+      }
+
+      .bg-bubbles li:nth-child(7) {
+        left: 32%;
+        width: 160px;
+        height: 160px;
+        animation-delay: 7s;
+      }
+
+      .bg-bubbles li:nth-child(8) {
+        left: 55%;
+        width: 20px;
+        height: 20px;
+        animation-delay: 15s;
+        animation-duration: 40s;
+      }
+
+      .bg-bubbles li:nth-child(9) {
+        left: 25%;
+        width: 10px;
+        height: 10px;
+        animation-delay: 2s;
+        animation-duration: 40s;
+      }
+
+      .bg-bubbles li:nth-child(10) {
+        left: 90%;
+        width: 100px;
+        height: 100px;
+        animation-delay: 11s;
+      }
+
+      @keyframes square {
+        0% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(-1000px) rotate(600deg);
+        }
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-top: -100px;
+        margin-bottom: 50px;
+        color: #fff;
+        text-align: center;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      h2 {
+        color: #333;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      .container {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        padding: 30px;
+        width: 100%;
+        max-width: 500px;
+        box-shadow: 0px 15px 30px rgba(0, 0, 0, 0.2);
+        animation: fadeIn 1s ease-in-out;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(90deg, #4facfe, #00f2fe);
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      label {
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #444;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      label i {
+        color: #4facfe;
+        font-size: 1.2rem;
+      }
+
+      input {
+        padding: 15px;
+        border: 2px solid #e1e5eb;
+        border-radius: 12px;
+        transition: all 0.3s;
+        font-size: 1rem;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      input:focus {
+        border-color: #4facfe;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.2);
+      }
+
+      button {
+        padding: 15px;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      button:active {
+        transform: translateY(-1px);
+      }
+
+      .result {
+        margin-top: 25px;
+        padding: 20px;
+        background: linear-gradient(to right, #f0f8ff, #e6f7ff);
+        border-radius: 12px;
+        text-align: center;
+        border-left: 5px solid #4facfe;
+        animation: fadeIn 0.5s ease-in-out;
+      }
+
+      .result h3 {
+        margin-bottom: 15px;
+        color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .result-value {
+        font-size: 1.4rem;
+        color: #4facfe;
+        font-weight: bold;
+        margin-top: 5px;
+      }
+
+      .comparison {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px dashed #ccc;
+      }
+
+      .method {
+        text-align: center;
+      }
+
+      .method-name {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 5px;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      footer {
+        margin-top: 30px;
+        text-align: center;
+        color: #fff;
+        font-size: 0.9rem;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Responsiveness */
+      @media (max-width: 600px) {
+        h1 {
+          font-size: 2rem;
+        }
+
+        .container {
+          padding: 20px;
+        }
+
+        .comparison {
+          flex-direction: column;
+          gap: 15px;
+        }
+      }
+
+      /* Animasi kipas */
+      .fan-icon {
+        display: inline-block;
+        transition: transform 0.5s ease;
+      }
+
+      .result:hover .fan-icon {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .reset-btn {
+        padding: 15px;
+        background: linear-gradient(135deg, #ff6a6a, #ff9a9e);
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .reset-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .reset-btn:active {
+        transform: translateY(-1px);
+      }
+    </style>
+  </head>
+  <body>
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if messages %} {% for category, message in messages %}
+    <script>
+      alert('{{ message }}');
+    </script>
+    {% endfor %} {% endif %} {% endwith %}
+
+    <!-- Background animation elements -->
+    <ul class="bg-bubbles">
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+    </ul>
+
+    <h1><i class="fas fa-fan"></i> Pengendali Kipas Otomatis Berbasis Fuzzy</h1>
+    <div class="container">
+      <h2>Masukkan Data Sensor</h2>
+      <form method="POST" id="fuzzyForm">
+        <div class="input-group">
+          <label for="suhu"><i class="fas fa-temperature-high"></i> Suhu (°C):</label>
+          <input type="number" id="suhu" name="suhu" step="0.1" required placeholder="Contoh: 25.5" />
+        </div>
+
+        <div class="input-group">
+          <label for="kelembaban"><i class="fas fa-tint"></i> Kelembaban (%):</label>
+          <input type="number" id="kelembaban" name="kelembaban" step="0.1" required placeholder="Contoh: 65.0" />
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px">
+          <button type="submit"><i class="fas fa-calculator"></i> Hitung Kecepatan Kipas</button>
+          <button type="reset" class="reset-btn"><i class="fas fa-undo"></i> Reset</button>
+        </div>
+      </form>
+
+      {% if mamdani %}
+      <div class="result" id="resultBox">
+        <h3><i class="fas fa-fan fan-icon"></i> Hasil Perhitungan</h3>
+        <div class="comparison">
+          <div class="method">
+            <div class="method-name">Metode Mamdani</div>
+            <div class="result-value">{{ mamdani }} rps</div>
+          </div>
+          <div class="method">
+            <div class="method-name">Metode Tsukamoto</div>
+            <div class="result-value">{{ tsukamoto }} rps</div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <script>
+      document.getElementById('fuzzyForm').addEventListener('reset', function () {
+        const resultBox = document.getElementById('resultBox');
+        if (resultBox) {
+          resultBox.remove();
+        }
+      });
+    </script>
+  </body>
+</html>
